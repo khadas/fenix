@@ -1,0 +1,95 @@
+# List of modules that you want to include in your initramfs.
+# They will be loaded at boot time in the order below.
+#
+# Syntax:  module_name [args ...]
+#
+# You must run update-initramfs(8) to effect this change.
+#
+# Examples:
+#
+# raid1
+# sd_mod
+amlogic-mailbox
+amlogic-gkitool
+amlogic-debug-iotrace
+amlogic-hwspinlock
+amlogic-soc-sym_helper
+amlogic-debug
+amlogic-secmon
+user_fault
+amlogic-memory-debug
+clk-scmi
+amlogic-clk
+amlogic-clk-soc-s4
+amlogic-clk-soc-sc2
+amlogic-clk-soc-t3
+amlogic-clk-soc-t7
+amlogic-clk-soc-t5m
+amlogic-clk-soc-g12a
+amlogic-clk-soc-s5
+amlogic-clk-soc-t5w
+amlogic-clk-soc-t3x
+amlogic-clk-soc-t6d
+amlogic-clk-soc-s7
+amlogic-cpuinfo
+amlogic-clk-soc-s7d
+amlogic-clk-soc-s6
+amlogic-clk-soc-t6w
+amlogic-clk-soc-t6x
+amlogic-clk-v2
+amlogic-gpio
+amlogic-pinctrl-a4
+amlogic-pinctrl-soc-s4
+amlogic-pinctrl-soc-sc2
+amlogic-pinctrl-soc-t3
+amlogic-pinctrl-soc-t7
+amlogic-pinctrl-soc-t5m
+amlogic-pinctrl-soc-g12a
+amlogic-pinctrl-soc-s5
+amlogic-pinctrl-soc-t5w
+amlogic-pinctrl-soc-t3x
+amlogic-pinctrl-soc-tm2
+amlogic-pinctrl-soc-s7
+amlogic-pinctrl-soc-s7d
+amlogic-pinctrl-soc-s6
+amlogic-pinctrl-soc-t6d
+amlogic-pinctrl-soc-t6w
+amlogic-pinctrl-soc-t6x
+amlogic-pinctrl-soc-a9
+amlogic-pwm
+amlogic-regulator
+amlogic-reset
+amlogic-power
+amlogic-cpufreq
+amlogic-thermal
+amlogic-mmc
+amlogic-efuse-unifykey
+amlogic-i2c
+amlogic-spi
+amlogic-rng
+tee
+amlogic-tee
+optee
+aml_smmu
+dvb-core
+amlogic-pm
+amlogic-adc
+amlogic-input
+amlogic-watchdog
+amlogic-snd-vad
+aml_dhp_interface
+aml_uvm
+typec-mux-meson
+amlogic-dvb
+aml_media
+amlogic-usb
+amlogic-irblaster
+amlogic-phy-debug
+amlogic-inphy
+drm_dma_helper
+drm_display_helper
+aml_drm video_axis_zoom=1
+amlogic-soc-amfc
+amlogic-soc-erofs
+amlogic-audio-utils
+amlogic-env

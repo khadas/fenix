@@ -10,7 +10,7 @@ case "$UBOOT" in
 		UBOOT_DIR=$(realpath "$UBOOT_VENDOR_DIR")
 		UBOOT_IMAGE_DIR="$UBOOT_DIR/fip/_tmp"
 	;;
-	2019.01)
+	2019.01|2025.01)
 		UBOOT_COMPILER="aarch64-elf-"
 		UBOOT_COMPILER_PATH="$TOOLCHAINS/gcc-linaro-aarch64-elf/bin"
 		[ "$UBOOT_VENDOR_DIR" ] && \
@@ -30,7 +30,7 @@ UBOOT_IMAGE_FILES="u-boot.bin u-boot.bin.sd.bin"
 UBOOT_FORCE_REBUILD="yes"
 
 case "$LINUX" in
-	mainline|5.15)
+	mainline|5.15|6.12)
 		KERNEL_COMPILER="aarch64-none-linux-gnu-"
 		KERNEL_COMPILER_PATH="$TOOLCHAINS/gcc-arm-aarch64-none-linux-gnu-mainline/bin"
 		LINUX_DIR=$(realpath "$LINUX_VENDOR_DIR")
@@ -277,9 +277,9 @@ pack_image_platform() {
 				ln -fs "$UBOOT_IMAGE_DIR"/u-boot.bin.usb.bl2 "$D"/u-boot.bin.usb.bl2
 				ln -fs "$UBOOT_IMAGE_DIR"/u-boot.bin.usb.tpl "$D"/u-boot.bin.usb.tpl
 				;;
-			2019.01)
+			2019.01|2025.01)
 				ln -fs "$BUILD_IMAGES/logo.img"						"$D"/logo.img
-				ln -fs "$LINUX_DTB"						"$D"/kvim.dtb
+				ln -fs "$LINUX_DTB"									"$D"/kvim.dtb
 				ln -fs "$UBOOT_IMAGE_DIR"/u-boot.bin.signed			"$D"/u-boot.bin.signed
 				ln -fs "$UBOOT_IMAGE_DIR"/u-boot.bin.sd.bin.signed	"$D"/u-boot.bin.sd.bin.signed
 				ln -fs "$UBOOT_IMAGE_DIR"/u-boot.bin.usb.signed		"$D"/u-boot.bin.usb.signed
@@ -303,7 +303,7 @@ pack_image_platform() {
 
 		#cd - > /dev/null
 
-		$UTILS_DIR/aml_image_v2_packer -r $UPGRADE_DIR/Amlogic/package.conf $UPGRADE_DIR/Amlogic $BUILD_IMAGES/${IMAGE_FILE_NAME}
+		$UTILS_DIR/aml_image_v2_packer_new -r $UPGRADE_DIR/Amlogic/package.conf $UPGRADE_DIR/Amlogic $BUILD_IMAGES/${IMAGE_FILE_NAME}
     elif [ "$INSTALL_TYPE" == "SD-USB" ]; then
 		if [ "$PACK_UBOOT_IMAGE" == "yes" ]; then
 			IMAGE_FILE_NAME="${KHADAS_BOARD}-uboot-${UBOOT}-${IMAGE_VERSION}-sd.img"

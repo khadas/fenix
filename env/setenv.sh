@@ -719,7 +719,7 @@ function choose_install_type() {
 }
 
 function lunch() {
-	if [[ "$KHADAS_BOARD" =~ VIM[1234] ]]; then
+	if [[ "$KHADAS_BOARD" =~ VIM[1234] ]] || [[ "$KHADAS_BOARD" =~ VIM-[5] ]]; then
 		export VENDOR="Amlogic"
 		case "$KHADAS_BOARD" in
 			VIM1S)
@@ -739,6 +739,9 @@ function lunch() {
 				;;
 			VIM4)
 				export CHIP="A311D2"
+				;;
+			VIM-5)
+				export CHIP="A311Y3"
 				;;
 		esac
 	elif [[ "$KHADAS_BOARD" =~ Edge[12-] ]]; then
