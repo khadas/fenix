@@ -11,8 +11,8 @@ if [ -f /boot/.next ]; then
 	exit 0
 fi
 
-if [ "$major_version" = "$target_version" ]; then
-        echo "Ignore for 5.15 kernel..."
+if linux-version compare "$major_version" ge "$target_version"; then
+        echo "Ignore for 5.15 and newer kernel..."
         exit 0
 fi
 
@@ -60,4 +60,3 @@ if [ $display_device = panel ]; then
 fi
 
 exit
-

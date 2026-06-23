@@ -4,8 +4,8 @@ linux_version=`uname -r`
 major_version=$(echo "$linux_version" | cut -d '.' -f 1,2)
 target_version="5.15"
 
-if [ "$major_version" = "$target_version" ]; then
-        echo "Ignore for 5.15 kernel..."
+if linux-version compare "$major_version" ge "$target_version"; then
+        echo "Ignore for 5.15 and newer kernel..."
         exit 0
 fi
 
