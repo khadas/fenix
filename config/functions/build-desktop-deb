@@ -77,16 +77,8 @@ build_desktop_deb() {
 		chown root:root /home/
 	fi
 
-	if [ "\$(stat -c %d:%i /)" != "\$(stat -c %d:%i /proc/1/root/.)" ]; then
-		# In chroot
-		if [ -f /boot/.next ]; then
-			IS_MAINLINE_KERNEL="yes"
-		fi
-	else
-		linux_ver=\`uname -r\`
-		if linux-version compare \$linux_ver ge 6.0; then
-			IS_MAINLINE_KERNEL="yes"
-		fi
+	if [ -f /boot/.next ]; then
+		IS_MAINLINE_KERNEL="yes"
 	fi
 
 	if [ "\$IS_MAINLINE_KERNEL" == "yes" ]; then
