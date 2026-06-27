@@ -41,4 +41,37 @@ v4l2-async
 v4l2-fwnode
 aml-zram
 
+# Media modules
+media_clock
+firmware
+video_framerate_adapter
+pts_server
+decoder_common
+media_sync
+stream_input
+amvdec_ports
+amvdec_vc1
+amvdec_vc1_v4l
+amvdec_mvc1_v4l
+amvdec_mh264
+amvdec_mh264_v4l
+amvdec_h265
+amvdec_h265_v4l
+amvdec_mmjpeg
+amvdec_mmjpeg_v4l
+amvdec_mmpeg12
+amvdec_mmpeg12_v4l
+amvdec_mmpeg4
+amvdec_mmpeg4_v4l
+amvdec_mavs
+amvdec_mavs_v4l
+amvdec_avs2
+amvdec_avs2_v4l
+amvdec_av1
+amvdec_av1_v4l
+amvdec_vp9
+amvdec_vp9_v4l
+encoder_common
+jpegenc
+
 snd-seq
