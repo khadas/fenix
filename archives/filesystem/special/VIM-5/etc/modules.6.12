@@ -73,5 +73,6 @@ amvdec_vp9
 amvdec_vp9_v4l
 encoder_common
 jpegenc
+tahoe
 
 snd-seq
