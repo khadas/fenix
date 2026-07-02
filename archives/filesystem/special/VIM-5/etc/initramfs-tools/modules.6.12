@@ -36,7 +36,8 @@ amlogic-clk-soc-s7d
 amlogic-clk-soc-s6
 amlogic-clk-soc-t6w
 amlogic-clk-soc-t6x
-amlogic-clk-v2
+amlogic-clk-soc-c5
+amlogic-clk-soc-a9
 amlogic-gpio
 amlogic-pinctrl-a4
 amlogic-pinctrl-soc-s4
@@ -56,6 +57,7 @@ amlogic-pinctrl-soc-t6d
 amlogic-pinctrl-soc-t6w
 amlogic-pinctrl-soc-t6x
 amlogic-pinctrl-soc-a9
+amlogic-pinctrl-soc-c5
 amlogic-pwm
 amlogic-regulator
 amlogic-reset
