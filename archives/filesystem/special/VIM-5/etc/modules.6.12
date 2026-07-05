@@ -17,12 +17,10 @@ hci_uart
 amlogic-rtc
 amlogic-audio-utils
 amlogic-dvb-demux
-amlogic_pcie_v2_host
 amlogic-memory-debug
 amlogic-jtag
 amlogic-socinfo
 amlogic-hifidsp
-amlogic-wireless
 amlogic-mdio-g12a
 amlogic-led
 #amlogic-snd-codec-dummy

@@ -64,6 +64,7 @@ amlogic-reset
 amlogic-power
 amlogic-cpufreq
 amlogic-thermal
+amlogic-wireless
 amlogic-mmc
 amlogic-efuse-unifykey
 amlogic-i2c
@@ -95,3 +96,5 @@ amlogic-soc-amfc
 amlogic-soc-erofs
 amlogic-audio-utils
 amlogic-env
+# Kepp amlogic-pcie last one, depend on aml_smmu PCIe DMA pool ready
+amlogic-pcie

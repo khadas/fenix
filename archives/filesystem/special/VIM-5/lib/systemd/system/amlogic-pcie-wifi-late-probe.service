@@ -1,0 +1,15 @@
+[Unit]
+Description=Late probe Amlogic PCIe WiFi host
+After=systemd-modules-load.service systemd-udev-trigger.service local-fs.target
+Before=network-pre.target
+Wants=network-pre.target
+ConditionPathExists=/sys/module/amlogic_pcie/parameters/late_probe_enable
+ConditionPathExists=/sys/bus/platform/devices/f8000000.pcie
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh -c 'echo 1 > /sys/module/amlogic_pcie/parameters/late_probe_enable; echo f8000000.pcie > /sys/bus/platform/drivers_probe'
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target
