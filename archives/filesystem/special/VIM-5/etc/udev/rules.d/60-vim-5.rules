@@ -1,2 +1,20 @@
 # adla
 KERNEL=="adla*", MODE="0666"
+
+# video
+KERNEL=="mediasync", GROUP="video", MODE="660"
+KERNEL=="amresource_mgr", GROUP="video", MODE="660"
+KERNEL=="tee0", GROUP="video", MODE="660"
+KERNEL=="secmem", GROUP="video", MODE="660"
+KERNEL=="ge2d", GROUP="video", MODE="660"
+KERNEL=="log_main", GROUP="system", MODE="660"
+KERNEL=="log_events", GROUP="system", MODE="660"
+KERNEL=="log_system", GROUP="system", MODE="660"
+KERNEL=="log_radio", GROUP="system", MODE="660"
+KERNEL=="amstream_userdata", GROUP="video", MODE="660"
+KERNEL=="uvm", GROUP="video", MODE="660"
+KERNEL=="mediaproxy", GROUP="video", MODE="660"
+KERNEL=="dma_buf_mgr_dev", GROUP="video", MODE="660"
+KERNEL=="media.dmabuf_manage", GROUP="video", MODE="660"
+KERNEL=="v2d.*", GROUP="video", MODE="660"
+KERNEL=="di_process.*", GROUP="video", MODE="660"
