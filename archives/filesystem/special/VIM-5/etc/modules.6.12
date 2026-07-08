@@ -20,7 +20,6 @@ amlogic-dvb-demux
 amlogic-memory-debug
 amlogic-jtag
 amlogic-socinfo
-amlogic-hifidsp
 amlogic-mdio-g12a
 amlogic-led
 amlogic-snd-codec-dummy
@@ -37,7 +36,6 @@ cfg80211
 mac80211
 v4l2-async
 v4l2-fwnode
-aml-zram
 
 # Media modules
 media_clock
