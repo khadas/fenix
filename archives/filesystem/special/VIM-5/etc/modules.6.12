@@ -23,7 +23,7 @@ amlogic-socinfo
 amlogic-hifidsp
 amlogic-mdio-g12a
 amlogic-led
-#amlogic-snd-codec-dummy
+amlogic-snd-codec-dummy
 amlogic-snd-soc
 amlogic-snd-codec-t9015
 amlogic-snd-codec-tl1
