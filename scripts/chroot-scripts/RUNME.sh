@@ -70,5 +70,10 @@ apt-get -y clean
 apt-get -y autoclean
 #history -c
 
+if [ -d "/home/$USERNAME" ]; then
+	chown -R "$USERNAME:$USERNAME" "/home/$USERNAME"
+	chmod 0755 "/home/$USERNAME"
+fi
+
 # Self-deleting
 rm $0
