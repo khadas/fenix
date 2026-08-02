@@ -132,6 +132,34 @@ build_desktop_deb() {
 		fi
 	fi
 
+	# Enable Debian 12 desktop power defaults.
+	if [ "$DISTRIB_RELEASE" == "bookworm" ] && which gdm3 > /dev/null; then
+		mkdir -p /etc/dconf/profile /etc/dconf/db/local.d
+		if [ ! -f /etc/dconf/profile/user ]; then
+			cat <<-EOT > /etc/dconf/profile/user
+			user-db:user
+			system-db:local
+			EOT
+		else
+			grep -Fxq 'user-db:user' /etc/dconf/profile/user || sed -i '1i user-db:user' /etc/dconf/profile/user
+			grep -Fxq 'system-db:local' /etc/dconf/profile/user || printf 'system-db:local\n' >> /etc/dconf/profile/user
+		fi
+
+		cat <<-EOT > /etc/dconf/db/local.d/00-fenix-power
+		[org/gnome/desktop/session]
+		idle-delay=uint32 0
+
+		[org/gnome/settings-daemon/plugins/power]
+		idle-dim=false
+		sleep-inactive-ac-type='nothing'
+		sleep-inactive-ac-timeout=0
+		sleep-inactive-battery-type='nothing'
+		sleep-inactive-battery-timeout=0
+		EOT
+
+		command -v dconf >/dev/null 2>&1 && dconf update
+	fi
+
 	if [ "$DISTRIB_RELEASE" == "jammy" ] || [ "$DISTRIB_RELEASE" == "noble" ]; then
 		cat <<-EOT> /etc/environment.d/90fenix.conf
 		SDL_VIDEODRIVER=wayland
