@@ -283,6 +283,11 @@ build_board_deb() {
 
 	systemctl --no-reload enable fenix-zram-config.service fenix-hardware-optimize.service usb-gadget-khadas.service >/dev/null 2>&1
 
+	if [ "$DISTRIBUTION" == "Debian" ] && [ "$DISTRIB_RELEASE" == "bookworm" ] && \
+		[ -x /usr/lib/fenix/fenix-initramfs-tools-fix ]; then
+		/usr/lib/fenix/fenix-initramfs-tools-fix
+	fi
+
 	# Setup plymouth
 	case "\$1" in
 		configure)

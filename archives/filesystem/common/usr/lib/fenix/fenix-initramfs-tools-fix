@@ -1,0 +1,103 @@
+#!/bin/bash
+set -e -o pipefail
+
+root=/
+
+while [ "$#" -gt 0 ]; do
+	case "$1" in
+		--root)
+			root=$2
+			shift 2
+			;;
+		--root=*)
+			root=${1#*=}
+			shift
+			;;
+		*)
+			echo "Usage: ${0##*/} [--root ROOTFS]" >&2
+			exit 2
+			;;
+	esac
+done
+
+root=${root%/}
+[ "$root" ] || root=/
+
+root_path()
+{
+	if [ "$root" = "/" ]; then
+		printf '/%s' "${1#/}"
+	else
+		printf '%s/%s' "$root" "${1#/}"
+	fi
+}
+
+initramfs_dir=$(root_path /etc/initramfs-tools)
+if [ -d "$initramfs_dir" ]; then
+	mkdir -p "$initramfs_dir/conf.d"
+	cat > "$initramfs_dir/conf.d/fenix-modules-policy" <<-EOF
+	# Use the board-provided module list when generating initramfs.
+	MODULES=list
+	EOF
+fi
+
+patch_hook_functions()
+{
+	local hook_functions tmp usrmerge_present
+
+	hook_functions=$(root_path /usr/share/initramfs-tools/hook-functions)
+	[ -f "$hook_functions" ] || return 0
+	grep -q 'target="$(realpath -ms "/${target}")" || return 2' "$hook_functions" || return 0
+
+	tmp=$(mktemp)
+
+	usrmerge_present=n
+	grep -q "__fenix_usrmerge_bin" "$hook_functions" && usrmerge_present=y
+
+	awk -v usrmerge_present="$usrmerge_present" '
+/target="\$\(realpath -ms "\/\$\{target\}"\)" \|\| return 2/ {
+	print "\twhile [ \"${target#/}\" != \"$target\" ]; do"
+	print "\t\ttarget=\"${target#/}\""
+	print "\tdone"
+	print "\ttarget=\"/${target}\""
+	next
+}
+
+/# Canonicalise usr-merged directories/ && usrmerge_present != "y" && !usrmerge_done {
+	print "\t: \"${__fenix_usrmerge_bin:=$(readlink -f /bin 2>/dev/null || true)}\""
+	usrmerge_done=1
+}
+
+{
+	sub(/\[ "\$\(readlink -f \/bin\)" = \/usr\/bin \] && src="\/usr\$\{src\}"/,
+	    "[ \"${__fenix_usrmerge_bin}\" = /usr/bin ] \\&\\& src=\"/usr${src}\"")
+	print
+}
+' "$hook_functions" > "$tmp"
+
+	cat "$tmp" > "$hook_functions"
+	rm -f "$tmp"
+}
+
+patch_hook_functions
+
+hook_dir=$(root_path /usr/share/initramfs-tools/hooks)
+if [ -d "$hook_dir" ]; then
+	for hook_file in "$hook_dir"/*; do
+		[ -f "$hook_file" ] || continue
+		grep -q "not including drm modules since MODULES=list" "$hook_file" || continue
+
+		tmp=$(mktemp)
+
+		awk '
+/not including drm modules since MODULES=list/ {
+	print "\t:"
+	next
+}
+{ print }
+' "$hook_file" > "$tmp"
+
+		cat "$tmp" > "$hook_file"
+		rm -f "$tmp"
+	done
+fi

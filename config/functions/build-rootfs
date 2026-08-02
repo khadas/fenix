@@ -7,6 +7,24 @@
 # prepare_rootfs
 # build_rootfs
 
+use_initramfs_tools_fix()
+{
+	[ "$DISTRIBUTION" == "Debian" ] && \
+	[ "$DISTRIB_RELEASE" == "bookworm" ]
+}
+
+apply_initramfs_tools_fix()
+{
+	local rootfs=$1
+	local fix="$rootfs/usr/lib/fenix/fenix-initramfs-tools-fix"
+
+	use_initramfs_tools_fix || return 0
+	[ -x "$fix" ] || return 0
+
+	info_msg "Applying initramfs-tools generation speedup..."
+	"$fix" --root "$rootfs"
+}
+
 install_common()
 {
 	# overload
@@ -612,10 +630,22 @@ prepare_partitions()
 
 	info_msg "Generating initrd.img..."
 
+	local kernel_version
+	local initramfs_rc=0
+
 	qemu_helper "$ROOTFS_TEMP"
 
-	kernel_version=$(ls $ROOTFS_TEMP/lib/modules)
-	execute_in_chroot "/usr/sbin/update-initramfs -u -k $kernel_version"
+	kernel_version=$(ls "$ROOTFS_TEMP"/lib/modules)
+	apply_initramfs_tools_fix "$ROOTFS_TEMP"
+	if execute_in_chroot "/usr/sbin/update-initramfs -u -k $kernel_version"; then
+		initramfs_rc=0
+	else
+		initramfs_rc=$?
+	fi
+	if [ "$initramfs_rc" -ne 0 ]; then
+		qemu_helper_deactivate "$ROOTFS_TEMP"
+		return "$initramfs_rc"
+	fi
 
 	qemu_helper_deactivate "$ROOTFS_TEMP"
 
