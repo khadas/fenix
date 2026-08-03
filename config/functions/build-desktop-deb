@@ -310,11 +310,17 @@ build_desktop_deb() {
 		EOT
 	fi
 
-	if [ "$DISTRIB_RELEASE" == "jammy" ] || [ "$DISTRIB_RELEASE" == "noble" ]; then
+	if [ "$DISTRIB_RELEASE" == "jammy" ] || [ "$DISTRIB_RELEASE" == "noble" ] || [ "$DISTRIB_RELEASE" == "bookworm" ]; then
 		cat <<-EOT> /etc/environment.d/90fenix.conf
 		SDL_VIDEODRIVER=wayland
 		QT_QPA_PLATFORM=wayland
 		EOT
+
+		if [ "$KHADAS_BOARD" == "VIM-5" ]; then
+			echo "GST_PLUGIN_FEATURE_RANK=v4l2video26mpeg4dec:0" >> /etc/environment.d/90fenix.conf
+			echo "GST_GL_API=gles2" >> /etc/environment.d/90fenix.conf
+		fi
+
 		sed -i 's/#WaylandEnable=.*/WaylandEnable=true/g' /etc/gdm3/custom.conf
 		sed -i 's/WaylandEnable=.*/WaylandEnable=true/g' /etc/gdm3/custom.conf
 
