@@ -159,12 +159,26 @@ build_desktop_deb() {
 		sleep-inactive-battery-timeout=0
 		EOT
 
+		mkdir -p /usr/share/gdm/dconf
+		cat <<-EOT > /usr/share/gdm/dconf/99-fenix-power
+		[org/gnome/desktop/session]
+		idle-delay=uint32 0
+
+		[org/gnome/settings-daemon/plugins/power]
+		idle-dim=false
+		sleep-inactive-ac-type='nothing'
+		sleep-inactive-ac-timeout=0
+		sleep-inactive-battery-type='nothing'
+		sleep-inactive-battery-timeout=0
+		EOT
+
 		cat <<-EOT > /etc/dconf/db/local.d/00-fenix-gnome-shell
 		[org/gnome/shell]
 		enabled-extensions=['ding@rastersoft.com']
 		EOT
 
 		command -v dconf >/dev/null 2>&1 && dconf update
+		[ -x /usr/share/gdm/generate-config ] && /usr/share/gdm/generate-config
 
 		mkdir -p /etc/xdg
 		cat <<-EOT > /etc/xdg/mimeapps.list
