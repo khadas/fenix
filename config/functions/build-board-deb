@@ -438,6 +438,12 @@ build_board_deb() {
 		cp -r $ROOT/archives/hwpacks/dp/$VENDOR/* $pkgdir/lib/firmware/${VENDOR,,}
 	fi
 
+	# Copy audio firmware
+	if [ -d $ROOT/archives/hwpacks/audio/$VENDOR/$KHADAS_BOARD ]; then
+		mkdir -p $pkgdir/lib/firmware/
+		cp -r $ROOT/archives/hwpacks/audio/$VENDOR/$KHADAS_BOARD/* $pkgdir/lib/firmware
+	fi
+
 	# Copy Amlogic SoC microcode firmware
 	if [ "$VENDOR" == "Amlogic" ]; then
 		mkdir -p $pkgdir/lib/firmware
