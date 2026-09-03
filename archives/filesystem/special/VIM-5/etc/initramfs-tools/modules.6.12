@@ -59,6 +59,7 @@ amlogic-pinctrl-soc-t6x
 amlogic-pinctrl-soc-a9
 amlogic-pinctrl-soc-c5
 amlogic-pwm
+gpio-regulator
 amlogic-regulator
 amlogic-reset
 amlogic-power
