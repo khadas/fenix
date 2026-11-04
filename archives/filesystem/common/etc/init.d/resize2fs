@@ -21,7 +21,7 @@ if [ -f /etc/default/FIRSTBOOT ]; then
 	# Resize EMMC partitions
 	echo "Firstboot: resize rootfs."
 	rootpart=$(findmnt -n -o SOURCE /) # i.e. /dev/mmcblk0p1
-	resize2fs $rootpart
+	resize2fs "$rootpart" || exit 1
 
 	rm -f /etc/default/FIRSTBOOT
 	# Cleanup firstboot mark after first boot to system
@@ -40,14 +40,19 @@ do_expand_partition()
 	local rootdevice=$(lsblk -n -o PKNAME $rootpart) # i.e. mmcblk0
 	local rootdevicepath="/dev/$rootdevice" # i.e. /dev/mmcblk0
 	local rootpartsys="/sys/class/block/$rootpartname"
-	# get count of partitions and their boundaries without repeatedly
+	# get the root partition number and its boundaries without repeatedly
 	# invoking parted, which is slow on Ubuntu 26.04 first boot
-	local partitions=$(lsblk -n -o PARTN $rootdevicepath | tail -1)
+	# Older util-linux versions (including Debian 12) have no lsblk PARTN column.
+	local partitions
+	partitions=$(cat "$rootpartsys/partition") || return 1
+	if [[ ! $partitions =~ ^[1-9][0-9]*$ ]]; then
+		echo "Invalid root partition number: $partitions" >&2
+		return 1
+	fi
 	local partstart=$(cat "$rootpartsys/start")
 	local partsize=$(cat "$rootpartsys/size")
 	local partend=$((partstart + partsize - 1))
-	local startfrom=$(( $partend + 1 ))
-	[[ $partitions == 1 ]] && startfrom=$partstart
+	local startfrom=$partstart
 	local diskbytes=$(blockdev --getsize64 $rootdevicepath)
 	local disksectors=$(blockdev --getsz $rootdevicepath)
 	local capacity=$(( diskbytes / 1024 / 1024 / 1024 )) # GiB
@@ -117,19 +122,20 @@ do_expand_partition()
 	echo -e "\nExecuting partition resize and partition table reread:" >>${Log}
 	if [[ -n $lastsector && -z $secondpartition ]] && command -v sfdisk >/dev/null 2>&1; then
 		local newsize=$(( lastsector - partstart + 1 ))
-		echo ",$newsize" | sfdisk --force -N $partitions $rootdevicepath >>${Log} 2>&1
+		echo ",$newsize" | sfdisk --force -N "$partitions" "$rootdevicepath" >>${Log} 2>&1 || return 1
 	else
 		local fdisk_version=$(fdisk --version | awk '{print $NF}' | grep -oE "^[[:digit:]]\.[[:digit:]]+")
 		if [[ $partitions == 1 ]] && awk "BEGIN{exit ! ($fdisk_version >= 2.27 )}"; then
 			# if dealing with fdisk from util-linux 2.27+ we need a workaround for just 1 partition
 			# though it does not break anything - just prevents an "unexpected command" to fdisk
 			# https://github.com/igorpecovnik/lib/issues/353#issuecomment-224728506
-			((echo d; echo n; echo p; echo ; echo $startfrom; echo $lastsector ; echo w;) | fdisk $rootdevicepath) >>${Log} 2>&1
+			printf 'd\nn\np\n\n%s\n%s\nw\n' "$startfrom" "$lastsector" | fdisk "$rootdevicepath" >>${Log} 2>&1 || return 1
 		else
-			((echo d; echo $partitions; echo n; echo p; echo ; echo $startfrom; echo $lastsector ; echo w;) | fdisk $rootdevicepath) >>${Log} 2>&1
+			printf 'd\n%s\nn\np\n\n%s\n%s\nw\n' "$partitions" "$startfrom" "$lastsector" | fdisk "$rootdevicepath" >>${Log} 2>&1 || return 1
 		fi
-		[[ -n $secondpartition ]] && \
-			((echo n; echo p; echo ; echo $(( $lastsector + 1 )); echo $secondpartition ; echo w;) | fdisk $rootdevicepath) >>${Log} 2>&1
+		if [[ -n $secondpartition ]]; then
+			printf 'n\np\n\n%s\n%s\nw\n' "$((lastsector + 1))" "$secondpartition" | fdisk "$rootdevicepath" >>${Log} 2>&1 || return 1
+		fi
 	fi
 	local s=0
 	partx -u $rootdevicepath >>${Log} 2>&1 || partprobe $rootdevicepath >>${Log} 2>&1 || s=$?
@@ -138,16 +144,18 @@ do_expand_partition()
 	echo -e "\nNow trying to resize $1 filesystem on $rootpart to the limits:\n" >>${Log}
 	case $1 in
 		ext4)
-			resize2fs $rootpart >>${Log} 2>&1
+			resize2fs "$rootpart" >>${Log} 2>&1 || return 1
 			# check whether reboot is necessary for resize2fs to take effect
 			local freesize=$(( $(findmnt --target / -n -o AVAIL -b) / 1048576 )) # MiB
 			if [[ $s != 0 || $freesize -lt 512 ]]; then
 				touch /var/run/resize2fs-reboot
 				echo -e "\n### [firstrun] Automated reboot needed to finish the resize procedure" >>${Log}
+			else
+				rm -f /var/run/resize2fs-reboot
 			fi
 			;;
 		btrfs)
-			btrfs filesystem resize max / >> ${Log} 2>&1
+			btrfs filesystem resize max / >> ${Log} 2>&1 || return 1
 			;;
 	esac
 }
@@ -177,12 +185,16 @@ case "$1" in
 		case ${rootfstype} in
 			ext4)
 				# first stage - resize the rootfs partition
-				[[ ! -f /var/lib/armbian/resize_second_stage ]] && do_expand_partition ${rootfstype}
+				if [[ ! -f /var/lib/armbian/resize_second_stage ]]; then
+					do_expand_partition ${rootfstype} || exit 1
+				fi
 				# second stage - resize the filesystem
-				[[ ! -f /var/run/resize2fs-reboot ]] && do_expand_ext4 ${rootpart}
+				if [[ ! -f /var/run/resize2fs-reboot ]]; then
+					do_expand_ext4 ${rootpart} || exit 1
+				fi
 				;;
 			btrfs)
-				do_expand_partition ${rootfstype} && systemctl disable resize2fs
+				do_expand_partition ${rootfstype} || exit 1
 				;;
 		esac
 
