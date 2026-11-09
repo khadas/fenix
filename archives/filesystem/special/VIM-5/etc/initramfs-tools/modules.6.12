@@ -87,6 +87,8 @@ typec-mux-meson
 amlogic-dvb
 aml_media
 amlogic-usb
+# Start USB-C DP negotiation in initramfs, after its PHY and USB role switch.
+meson-typec-ctrl
 amlogic-irblaster
 amlogic-phy-debug
 amlogic-inphy
