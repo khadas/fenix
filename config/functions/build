@@ -331,9 +331,35 @@ build_uboot_deb() {
 		else
 			if [[ -b \$DEVICE ]]; then
 				echo "Updating u-boot on \$DEVICE"
-				write_uboot_platform \$DIR \$DEVICE
-				echo "Reseting u-boot environment variables ..."
-				[ -b /dev/env ] && dd if=/dev/zero of=/dev/env bs=1M count=1 > /dev/null 2>&1
+				write_uboot_platform \$DIR \$DEVICE || exit 1
+				if [ "$KHADAS_BOARD" == "VIM-5" ] && [ "$UBOOT" == "2025.01" ]; then
+					env_sysfs="/sys/class/block/\${DEVICE##*/}"
+					case "\$(cat "\$env_sysfs/device/type" 2>/dev/null)" in
+						MMC)
+							# Match the BOOT/rootfs boundaries used by prepare_partitions().
+							if [ "\$(cat "\${env_sysfs}p1/start" 2>/dev/null)" != 32768 ] ||
+							   [ "\$(cat "\${env_sysfs}p1/size" 2>/dev/null)" != 491520 ] ||
+							   [ "\$(cat "\${env_sysfs}p2/start" 2>/dev/null)" != 524288 ] ||
+							   [ -e "\${env_sysfs}p3" ] || [ -e "\${env_sysfs}p4" ]; then
+								echo "Unexpected SD-USB partition layout on \$DEVICE; environment reset aborted." >&2
+								exit 1
+							fi
+							# Keep in sync with CFG_AML_SD_USB_ENV_OFFSET and CONFIG_ENV_SIZE.
+							echo "Resetting U-Boot environment on \$DEVICE at 8 MiB (64 KiB) ..."
+							dd if=/dev/zero of="\$DEVICE" bs=512 seek=16384 count=128 conv=fsync,notrunc status=none || exit 1
+							;;
+						SD)
+							echo "SD boot uses the default U-Boot environment; skipping environment reset."
+							;;
+						*)
+							echo "Cannot determine the MMC device type for \$DEVICE; environment reset aborted." >&2
+							exit 1
+							;;
+					esac
+				else
+					echo "Reseting u-boot environment variables ..."
+					[ -b /dev/env ] && dd if=/dev/zero of=/dev/env bs=1M count=1 > /dev/null 2>&1
+				fi
 				sync
 			else
 				echo "Device \$DEVICE does not exist, skipping"
