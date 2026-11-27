@@ -346,7 +346,7 @@ case $DISTRIB_RELEASE in
 		PACKAGE_LIST_QT+=" libqt5multimediaquick5"
 		PACKAGE_LIST_MESA="libglvnd-dev libx11-dev"
 		PACKAGE_LIST_DESKTOP+=" $PACKAGE_LIST_GSTREAMER $PACKAGE_LIST_KODI $PACKAGE_LIST_MESA"
-		PACKAGE_LIST_DESKTOP+=" numix-icon-theme chromium mirage dbus-user-session clapper"
+		PACKAGE_LIST_DESKTOP+=" numix-icon-theme chromium mirage dbus-user-session gstreamer1.0-gl clapper"
 	;;
 	focal|hirsute)
 		DEBOOTSTRAP_COMPONENTS="main,universe"
@@ -381,7 +381,7 @@ case $DISTRIB_RELEASE in
 		[[ "$DISTRIB_TYPE" != "minimal" ]] && PACKAGE_LIST_RELEASE="man-db kbd gnupg2 dirmngr networkd-dispatcher command-not-found libgrpc++1.51t64 libboost-system1.83.0 rng-tools ffmpeg util-linux-extra"
 		PACKAGE_LIST_DESKTOP="${PACKAGE_LIST_DESKTOP/pavumeter /}"
 		PACKAGE_LIST_DESKTOP="${PACKAGE_LIST_DESKTOP/policykit-1 /polkitd pkexec }"
-		PACKAGE_LIST_DESKTOP+=" $PACKAGE_LIST_GSTREAMER xserver-xorg-input-all language-selector-gnome viewnior dbus-user-session libreoffice-style-tango"
+		PACKAGE_LIST_DESKTOP+=" $PACKAGE_LIST_GSTREAMER xserver-xorg-input-all language-selector-gnome viewnior dbus-user-session libreoffice-style-tango gstreamer1.0-gl clapper"
 	;;
 esac
 
