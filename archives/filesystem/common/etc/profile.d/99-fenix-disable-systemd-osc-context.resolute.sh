@@ -21,7 +21,7 @@ esac
 # login. Restore a more capable terminal type for the interactive shell on
 # supported serial consoles once the shell starts.
 if [ "${TERM:-}" = "dumb" ]; then
-	case "${TTY:-}" in
+	case "${TTY:-$(tty 2>/dev/null)}" in
 	/dev/ttyS0|ttyS0|/dev/ttyAML0|ttyAML0|/dev/ttyFIQ0|ttyFIQ0)
 		export TERM=linux
 		;;
