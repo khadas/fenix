@@ -462,6 +462,14 @@ build_board_deb() {
 		cp $ROOT/archives/filesystem/blobs/asound.state/$KHADAS_BOARD/* $pkgdir/var/lib/alsa/
 	fi
 
+	# Use a release-specific WirePlumber HDMI rule when provided by the board overlay.
+	local wireplumber_dir="$pkgdir/etc/wireplumber"
+	if [ -f "$wireplumber_dir/51-alsa-hdmi-default.$DISTRIB_RELEASE.conf" ]; then
+		install -D -m 644 "$wireplumber_dir/51-alsa-hdmi-default.$DISTRIB_RELEASE.conf" \
+			"$wireplumber_dir/wireplumber.conf.d/51-alsa-hdmi-default.conf" || return 1
+	fi
+	rm -f "$wireplumber_dir"/51-alsa-hdmi-default.*.conf
+
 	# Use release-specific initramfs local script variants when provided.
 	if [ -f "$pkgdir/usr/share/initramfs-tools/scripts/local.$DISTRIB_RELEASE" ]; then
 		mv "$pkgdir/usr/share/initramfs-tools/scripts/local.$DISTRIB_RELEASE" \
