@@ -381,7 +381,7 @@ case $DISTRIB_RELEASE in
 		[[ "$DISTRIB_TYPE" != "minimal" ]] && PACKAGE_LIST_RELEASE="man-db kbd gnupg2 dirmngr networkd-dispatcher command-not-found libgrpc++1.51t64 libboost-system1.83.0 rng-tools ffmpeg util-linux-extra"
 		PACKAGE_LIST_DESKTOP="${PACKAGE_LIST_DESKTOP/pavumeter /}"
 		PACKAGE_LIST_DESKTOP="${PACKAGE_LIST_DESKTOP/policykit-1 /polkitd pkexec }"
-		PACKAGE_LIST_DESKTOP+=" $PACKAGE_LIST_GSTREAMER xserver-xorg-input-all language-selector-gnome viewnior dbus-user-session libreoffice-style-tango gstreamer1.0-gl clapper"
+		PACKAGE_LIST_DESKTOP+=" $PACKAGE_LIST_GSTREAMER xserver-xorg-input-all language-selector-gnome viewnior dbus-user-session libreoffice-style-tango gstreamer1.0-gl gstreamer1.0-gtk4 clapper"
 		# Package dependencies for chromium
 		PACKAGE_LIST_DESKTOP+=" libdouble-conversion3 libharfbuzz-subset0 libjsoncpp26 libminizip1t64 libxnvctrl0 xdg-utils"
 	;;
