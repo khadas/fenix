@@ -223,8 +223,9 @@ build_desktop_deb() {
 		fi
 		[ -f $pkgdir/etc/skel/.config/dconf/user.${DISTRIB_RELEASE} ] && mv $pkgdir/etc/skel/.config/dconf/user.${DISTRIB_RELEASE} $pkgdir/etc/skel/.config/dconf/user
 		rm -rf $pkgdir/etc/skel/.config/dconf/user.*
-		[ -f $ROOT/archives/filesystem/blobs/desktop/gnome/${DISTRIB_RELEASE}/mimeapps.list.${KHADAS_BOARD} ] && \
-			cp $ROOT/archives/filesystem/blobs/desktop/gnome/${DISTRIB_RELEASE}/mimeapps.list.${KHADAS_BOARD} $pkgdir/etc/skel/.config/mimeapps.list
+
+		[ -d $ROOT/archives/filesystem/blobs/desktop/$DISTRIB_TYPE/$DISTRIB_RELEASE/$KHADAS_BOARD ] && \
+			cp -R $ROOT/archives/filesystem/blobs/desktop/$DISTRIB_TYPE/$DISTRIB_RELEASE/$KHADAS_BOARD/. "$pkgdir/"
 	fi
 
 	# Install icons

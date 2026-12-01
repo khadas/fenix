@@ -1,0 +1,13 @@
+[org.gnome.desktop.interface:ubuntu]
+color-scheme='prefer-dark'
+gtk-theme='Yaru-dark'
+icon-theme='Yaru-dark'
+
+[org.gnome.desktop.background:ubuntu]
+picture-uri-dark='file:///usr/share/backgrounds/warty-final-ubuntu.png'
+primary-color='#2c001e'
+secondary-color='#2c001e'
+
+[org.gnome.desktop.screensaver:ubuntu]
+primary-color='#2c001e'
+secondary-color='#2c001e'
