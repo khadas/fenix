@@ -136,6 +136,14 @@ build_desktop_deb() {
 	if [ "$DISTRIBUTION" == "Debian" ] && \
 		[ "$DISTRIB_RELEASE" == "bookworm" ] && \
 		which gdm3 > /dev/null; then
+		# Enable automatic login by default on GNOME images.
+		if [ "$DISTRIB_TYPE" == "gnome" ] && \
+			[ -f /etc/gdm3/daemon.conf ] && \
+			! grep -Eq '^[[:blank:]]*AutomaticLogin(Enable)?[[:blank:]]*=' /etc/gdm3/daemon.conf; then
+			sed -i '/^\[daemon\][[:blank:]]*$/a AutomaticLoginEnable=true\nAutomaticLogin=khadas' \
+				/etc/gdm3/daemon.conf || exit 1
+		fi
+
 		mkdir -p /etc/dconf/profile /etc/dconf/db/local.d
 		if [ ! -f /etc/dconf/profile/user ]; then
 			cat <<-EOT > /etc/dconf/profile/user
