@@ -33,7 +33,7 @@ make_target() {
 	find bin lib -type f -exec install -m 644 {} "${pkgdir}"/usr/{} \;
 	chmod a+x "${pkgdir}"/usr/bin/fenix-config
 
-	info_msg "Building package: $pkgname"
+	info_msg "Building package: $PKG_NAME"
 	fakeroot dpkg-deb -b -Zxz $pkgdir ${pkgdir}.deb
 
 	# Cleanup
