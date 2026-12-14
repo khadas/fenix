@@ -96,7 +96,7 @@ build_debs() {
 
 	# Build deb packages platform
 	if [[ $(type -t build_deb_packages_platform) == function ]]; then
-		build_deb_packages_platform
+		build_deb_packages_platform || return 1
 	fi
 
 	copy_ota_debs
