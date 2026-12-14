@@ -204,8 +204,13 @@ build_desktop_deb() {
 			fi
 		fi
 
-		sed -i 's/#WaylandEnable=.*/WaylandEnable=true/g' /etc/gdm3/custom.conf
-		sed -i 's/WaylandEnable=.*/WaylandEnable=true/g' /etc/gdm3/custom.conf
+		gdm_config=/etc/gdm3/custom.conf
+		if [ "$DISTRIBUTION" == "Debian" ]; then
+			gdm_config=/etc/gdm3/daemon.conf
+		fi
+		if [ -f "\$gdm_config" ]; then
+			sed -i -E 's/^[[:blank:]]*#?[[:blank:]]*WaylandEnable[[:blank:]]*=.*/WaylandEnable=true/' "\$gdm_config"
+		fi
 
 		if [ "\$KHADAS_BOARD" == "Edge2" ] && grep -Fxq "DISTRIB_CODENAME=noble" /etc/lsb-release; then
 			systemctl --no-reload enable gdm_multi_screen_display.service >/dev/null 2>&1
