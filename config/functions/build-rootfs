@@ -192,6 +192,26 @@ install_distribution_specific()
 
 	info_msg "Applying distribution specific tweaks for $DISTRIB_RELEASE"
 
+	if [ "$DISTRIBUTION" == "Debian" ]; then
+		mkdir -p "$ROOTFS_TEMP/etc/profile.d"
+		cat <<-'EOF' > "$ROOTFS_TEMP/etc/profile.d/90-fenix-sbin-path.sh"
+		for fenix_sbin in /usr/sbin /sbin; do
+			case ":${PATH-}:" in
+				*":$fenix_sbin:"*) ;;
+				*) PATH="${PATH:+$PATH:}$fenix_sbin" ;;
+			esac
+		done
+		unset fenix_sbin
+		export PATH
+		EOF
+
+		# Interactive Bash shells such as GNOME Terminal do not read /etc/profile.d.
+		local path_hook='[ ! -r /etc/profile.d/90-fenix-sbin-path.sh ] || . /etc/profile.d/90-fenix-sbin-path.sh'
+		if ! grep -Fxq "$path_hook" "$ROOTFS_TEMP/etc/bash.bashrc"; then
+			printf '\n%s\n' "$path_hook" >> "$ROOTFS_TEMP/etc/bash.bashrc"
+		fi
+	fi
+
 	case $DISTRIB_RELEASE in
 	buster|bullseye|bookworm)
 		# remove doubled uname from motd
