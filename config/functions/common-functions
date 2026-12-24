@@ -433,7 +433,7 @@ get_package_list_hash()
 
 ## create_sources_list <release> <basedir>
 ##
-## <release>: buster|bullseye|bionic|focal|jammy|noble
+## <release>: buster|bullseye|bookworm|bionic|focal|hirsute|jammy|noble|resolute
 ## <basedir>: path to root directory
 create_sources_list()
 {
@@ -484,6 +484,18 @@ create_sources_list()
 	deb http://${UBUNTU_MIRROR} ${release}-backports main restricted universe multiverse
 	#deb-src http://${UBUNTU_MIRROR} ${release}-backports main restricted universe multiverse
 	EOF
+	;;
+
+	resolute)
+	mkdir -p "$basedir/etc/apt/sources.list.d" || return 1
+	cat <<-EOF > "$basedir/etc/apt/sources.list.d/ubuntu.sources" || return 1
+	Types: deb
+	URIs: http://${UBUNTU_MIRROR%/}/
+	Suites: $release
+	Components: main universe
+	Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
+	EOF
+	rm -f "$basedir/etc/apt/sources.list"
 	;;
 	esac
 }

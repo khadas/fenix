@@ -435,7 +435,7 @@ create_rootfs_cache()
 	fi
 
 	# stage: create apt sources list
-	create_sources_list "$DISTRIB_RELEASE" "$ROOTFS_TEMP/"
+	create_sources_list "$DISTRIB_RELEASE" "$ROOTFS_TEMP/" || return 1
 
 	# stage: install key
 	cp $CONFIG/fenix.key $ROOTFS_TEMP

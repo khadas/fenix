@@ -333,15 +333,22 @@ build_board_deb() {
 	if [ "$DISTRIBUTION" == "Ubuntu" ] && [ "$DISTRIB_TYPE" != "minimal" ]; then
 		# Add fenix repository
 		if [ "$BUILD_TYPE" == "release" ]; then
-			mkdir -p $pkgdir/etc/apt/sources.list.d
-			if [ "$VENDOR" == "Amlogic" ] && [ "$LINUX" == "5.15" ]; then
-				if [ "$DISTRIB_RELEASE" == "jammy" ]; then
-					echo "deb http://dl.khadas.com/repos/${KHADAS_BOARD,,}-${LINUX}/ ${DISTRIB_RELEASE} main" > $pkgdir/etc/apt/sources.list.d/fenix.list
-				else
-					echo "deb http://dl.khadas.com/repos/${KHADAS_BOARD,,}/ ${DISTRIB_RELEASE} main" > $pkgdir/etc/apt/sources.list.d/fenix.list
-				fi
+			local repo_url="http://dl.khadas.com/repos/${KHADAS_BOARD,,}/"
+			local sources_dir="$pkgdir/etc/apt/sources.list.d"
+			mkdir -p "$sources_dir" || return 1
+			if [[ "$VENDOR" == Amlogic && "$LINUX" == 5.15 && "$DISTRIB_RELEASE" == jammy ]]; then
+				repo_url="http://dl.khadas.com/repos/${KHADAS_BOARD,,}-$LINUX/"
+			fi
+			if [ "$DISTRIB_RELEASE" == "resolute" ]; then
+				cat <<-EOF > "$sources_dir/fenix.sources" || return 1
+				Types: deb
+				URIs: $repo_url
+				Suites: $DISTRIB_RELEASE
+				Components: main
+				Signed-By: /etc/apt/trusted.gpg.d/fenix.gpg
+				EOF
 			else
-				echo "deb http://dl.khadas.com/repos/${KHADAS_BOARD,,}/ ${DISTRIB_RELEASE} main" > $pkgdir/etc/apt/sources.list.d/fenix.list
+				printf 'deb %s %s main\n' "$repo_url" "$DISTRIB_RELEASE" > "$sources_dir/fenix.list" || return 1
 			fi
 		fi
 	fi
