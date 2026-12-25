@@ -12,7 +12,7 @@ Supported build host:
 
 * `Ubuntu 24.04 x64`
   * `Building Ubuntu 24.04 image`
-  * `Building Ubuntu 26.04 image - Testing`
+  * `Building Ubuntu 26.04 image`
   * `Building Debian 12 image`
 * `Docker`
 
